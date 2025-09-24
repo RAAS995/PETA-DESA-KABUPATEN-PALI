@@ -1,0 +1,1369 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8">
+        <meta http-equiv="X-UA-Compatible" content="IE=edge">
+        <meta name="viewport" content="initial-scale=1,user-scalable=no,maximum-scale=1,width=device-width">
+        <meta name="mobile-web-app-capable" content="yes">
+        <meta name="apple-mobile-web-app-capable" content="yes">
+        <link rel="stylesheet" href="css/leaflet.css">
+        <link rel="stylesheet" href="css/L.Control.Layers.Tree.css">
+        <link rel="stylesheet" href="css/qgis2web.css">
+        <link rel="stylesheet" href="css/fontawesome-all.min.css">
+        <link rel="stylesheet" href="css/leaflet.photon.css">
+        <style>
+        html, body, #map {
+            width: 100%;
+            height: 100%;
+            padding: 0;
+            margin: 0;
+        }
+        </style>
+        <title></title>
+    </head>
+    <body>
+        <div id="map">
+        </div>
+        <script src="js/qgis2web_expressions.js"></script>
+        <script src="js/leaflet.js"></script>
+        <script src="js/L.Control.Layers.Tree.min.js"></script>
+        <script src="js/leaflet.rotatedMarker.js"></script>
+        <script src="js/leaflet.pattern.js"></script>
+        <script src="js/leaflet-hash.js"></script>
+        <script src="js/Autolinker.min.js"></script>
+        <script src="js/rbush.min.js"></script>
+        <script src="js/labelgun.min.js"></script>
+        <script src="js/labels.js"></script>
+        <script src="js/leaflet.photon.js"></script>
+        <script src="data/DESA_PALI_1.js"></script>
+        <script>
+        var map = L.map('map', {
+            zoomControl:false, maxZoom:28, minZoom:1
+        }).fitBounds([[-4.013202631252346,103.18118518283165],[-2.6312453556475424,105.2375376089316]]);
+        var hash = new L.Hash(map);
+        map.attributionControl.setPrefix('<a href="https://github.com/tomchadwin/qgis2web" target="_blank">qgis2web</a> &middot; <a href="https://leafletjs.com" title="A JS library for interactive maps">Leaflet</a> &middot; <a href="https://qgis.org">QGIS</a>');
+        var autolinker = new Autolinker({truncate: {length: 30, location: 'smart'}});
+        // remove popup's row if "visible-with-data"
+        function removeEmptyRowsFromPopupContent(content, feature) {
+         var tempDiv = document.createElement('div');
+         tempDiv.innerHTML = content;
+         var rows = tempDiv.querySelectorAll('tr');
+         for (var i = 0; i < rows.length; i++) {
+             var td = rows[i].querySelector('td.visible-with-data');
+             var key = td ? td.id : '';
+             if (td && td.classList.contains('visible-with-data') && feature.properties[key] == null) {
+                 rows[i].parentNode.removeChild(rows[i]);
+             }
+         }
+         return tempDiv.innerHTML;
+        }
+        // add class to format popup if it contains media
+		function addClassToPopupIfMedia(content, popup) {
+			var tempDiv = document.createElement('div');
+			tempDiv.innerHTML = content;
+			if (tempDiv.querySelector('td img')) {
+				popup._contentNode.classList.add('media');
+					// Delay to force the redraw
+					setTimeout(function() {
+						popup.update();
+					}, 10);
+			} else {
+				popup._contentNode.classList.remove('media');
+			}
+		}
+        var zoomControl = L.control.zoom({
+            position: 'topleft'
+        }).addTo(map);
+        var bounds_group = new L.featureGroup([]);
+        function setBounds() {
+        }
+        map.createPane('pane_OSMStandard_0');
+        map.getPane('pane_OSMStandard_0').style.zIndex = 400;
+        var layer_OSMStandard_0 = L.tileLayer('http://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            pane: 'pane_OSMStandard_0',
+            opacity: 1.0,
+            attribution: '<a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors, CC-BY-SA</a>',
+            minZoom: 1,
+            maxZoom: 28,
+            minNativeZoom: 0,
+            maxNativeZoom: 19
+        });
+        layer_OSMStandard_0;
+        map.addLayer(layer_OSMStandard_0);
+        function pop_DESA_PALI_1(feature, layer) {
+            var popupContent = '<table>\
+                    <tr>\
+                        <th scope="row">NAMOBJ</th>\
+                        <td>' + (feature.properties['NAMOBJ'] !== null ? autolinker.link(String(feature.properties['NAMOBJ']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['FCODE'] !== null ? autolinker.link(String(feature.properties['FCODE']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['REMARK'] !== null ? autolinker.link(String(feature.properties['REMARK']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['METADATA'] !== null ? autolinker.link(String(feature.properties['METADATA']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['SRS_ID'] !== null ? autolinker.link(String(feature.properties['SRS_ID']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['KDBBPS'] !== null ? autolinker.link(String(feature.properties['KDBBPS']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['KDCBPS'] !== null ? autolinker.link(String(feature.properties['KDCBPS']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['KDCPUM'] !== null ? autolinker.link(String(feature.properties['KDCPUM']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['KDEBPS'] !== null ? autolinker.link(String(feature.properties['KDEBPS']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['KDEPUM'] !== null ? autolinker.link(String(feature.properties['KDEPUM']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['KDPBPS'] !== null ? autolinker.link(String(feature.properties['KDPBPS']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['KDPKAB'] !== null ? autolinker.link(String(feature.properties['KDPKAB']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['KDPPUM'] !== null ? autolinker.link(String(feature.properties['KDPPUM']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['LUASWH'] !== null ? autolinker.link(String(feature.properties['LUASWH']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['TIPADM'] !== null ? autolinker.link(String(feature.properties['TIPADM']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['WADMKC'] !== null ? autolinker.link(String(feature.properties['WADMKC']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['WADMKD'] !== null ? autolinker.link(String(feature.properties['WADMKD']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['WADMKK'] !== null ? autolinker.link(String(feature.properties['WADMKK']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['WADMPR'] !== null ? autolinker.link(String(feature.properties['WADMPR']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['WIADKC'] !== null ? autolinker.link(String(feature.properties['WIADKC']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['WIADKK'] !== null ? autolinker.link(String(feature.properties['WIADKK']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['WIADPR'] !== null ? autolinker.link(String(feature.properties['WIADPR']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['WIADKD'] !== null ? autolinker.link(String(feature.properties['WIADKD']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['UUPP'] !== null ? autolinker.link(String(feature.properties['UUPP']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['Shape_Leng'] !== null ? autolinker.link(String(feature.properties['Shape_Leng']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['Shape_Area'] !== null ? autolinker.link(String(feature.properties['Shape_Area']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                </table>';
+            var content = removeEmptyRowsFromPopupContent(popupContent, feature);
+			layer.on('popupopen', function(e) {
+				addClassToPopupIfMedia(content, e.popup);
+			});
+			layer.bindPopup(content, { maxHeight: 400 });
+        }
+
+        function style_DESA_PALI_1_0(feature) {
+            switch(String(feature.properties['NAMOBJ'])) {
+                default:
+                    return {
+                pane: 'pane_DESA_PALI_1',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(226,95,81,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Air Itam':
+                    return {
+                pane: 'pane_DESA_PALI_1',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(106,217,50,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Air Itam Timur':
+                    return {
+                pane: 'pane_DESA_PALI_1',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(108,129,221,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Babat':
+                    return {
+                pane: 'pane_DESA_PALI_1',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(223,137,83,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Benakat Minyak':
+                    return {
+                pane: 'pane_DESA_PALI_1',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(20,186,131,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Benuang':
+                    return {
+                pane: 'pane_DESA_PALI_1',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(20,227,217,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Beruge Darat':
+                    return {
+                pane: 'pane_DESA_PALI_1',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(228,196,18,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Betung':
+                    return {
+                pane: 'pane_DESA_PALI_1',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(128,236,101,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Betung Barat':
+                    return {
+                pane: 'pane_DESA_PALI_1',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(60,214,85,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Betung Selatan':
+                    return {
+                pane: 'pane_DESA_PALI_1',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(185,185,66,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Bumi Ayu':
+                    return {
+                pane: 'pane_DESA_PALI_1',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(162,83,69,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Curup':
+                    return {
+                pane: 'pane_DESA_PALI_1',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(194,202,78,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Gunung Menang':
+                    return {
+                pane: 'pane_DESA_PALI_1',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(108,63,134,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Gunung Raja':
+                    return {
+                pane: 'pane_DESA_PALI_1',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(43,41,145,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Handayani Mulya':
+                    return {
+                pane: 'pane_DESA_PALI_1',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(168,23,40,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Harapan Jaya':
+                    return {
+                pane: 'pane_DESA_PALI_1',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(148,81,151,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Karang Agung':
+                    return {
+                pane: 'pane_DESA_PALI_1',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(69,204,134,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Karang Tanding':
+                    return {
+                pane: 'pane_DESA_PALI_1',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(182,46,78,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Karta Dewa':
+                    return {
+                pane: 'pane_DESA_PALI_1',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(40,141,43,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Kota Baru':
+                    return {
+                pane: 'pane_DESA_PALI_1',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(13,152,115,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Lubuk Tampui':
+                    return {
+                pane: 'pane_DESA_PALI_1',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(131,30,89,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Lunas Jaya':
+                    return {
+                pane: 'pane_DESA_PALI_1',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(241,113,113,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Mangkunegara':
+                    return {
+                pane: 'pane_DESA_PALI_1',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(117,147,66,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Mangkunegara Timur':
+                    return {
+                pane: 'pane_DESA_PALI_1',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(147,84,205,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Modong':
+                    return {
+                pane: 'pane_DESA_PALI_1',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(255,81,165,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Muara Dua':
+                    return {
+                pane: 'pane_DESA_PALI_1',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(65,31,188,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Muara Ikan':
+                    return {
+                pane: 'pane_DESA_PALI_1',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(126,46,223,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Muara Sungai':
+                    return {
+                pane: 'pane_DESA_PALI_1',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(185,62,115,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Pandan':
+                    return {
+                pane: 'pane_DESA_PALI_1',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(169,210,103,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Panta Dewa':
+                    return {
+                pane: 'pane_DESA_PALI_1',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(52,61,155,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Pasar Bhayangkara':
+                    return {
+                pane: 'pane_DESA_PALI_1',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(185,56,47,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Pengabuan':
+                    return {
+                pane: 'pane_DESA_PALI_1',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(187,233,123,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Pengabuan Timur':
+                    return {
+                pane: 'pane_DESA_PALI_1',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(200,34,222,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Prabu Menang':
+                    return {
+                pane: 'pane_DESA_PALI_1',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(121,139,213,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Prambatan':
+                    return {
+                pane: 'pane_DESA_PALI_1',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(42,34,191,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Purun':
+                    return {
+                pane: 'pane_DESA_PALI_1',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(94,217,69,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Purun Timur':
+                    return {
+                pane: 'pane_DESA_PALI_1',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(89,12,143,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Raja':
+                    return {
+                pane: 'pane_DESA_PALI_1',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(25,68,186,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Raja Barat':
+                    return {
+                pane: 'pane_DESA_PALI_1',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(113,114,205,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Raja Jaya':
+                    return {
+                pane: 'pane_DESA_PALI_1',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(191,185,61,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Sedupi':
+                    return {
+                pane: 'pane_DESA_PALI_1',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(97,136,18,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Semangus':
+                    return {
+                pane: 'pane_DESA_PALI_1',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(127,250,66,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Simpang Tais':
+                    return {
+                pane: 'pane_DESA_PALI_1',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(156,94,158,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Sinar Dewa':
+                    return {
+                pane: 'pane_DESA_PALI_1',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(167,218,71,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Spantan Jaya':
+                    return {
+                pane: 'pane_DESA_PALI_1',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(201,107,63,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Suka Damai':
+                    return {
+                pane: 'pane_DESA_PALI_1',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(56,118,147,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Suka Maju':
+                    return {
+                pane: 'pane_DESA_PALI_1',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(33,210,21,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Suka Raja':
+                    return {
+                pane: 'pane_DESA_PALI_1',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(120,151,35,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Sukamanis':
+                    return {
+                pane: 'pane_DESA_PALI_1',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(62,155,129,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Sukaraja':
+                    return {
+                pane: 'pane_DESA_PALI_1',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(11,103,137,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Sukarami':
+                    return {
+                pane: 'pane_DESA_PALI_1',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(88,179,31,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Sungai Baung':
+                    return {
+                pane: 'pane_DESA_PALI_1',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(159,155,52,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Sungai Ibul':
+                    return {
+                pane: 'pane_DESA_PALI_1',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(148,218,91,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Sungai Langan':
+                    return {
+                pane: 'pane_DESA_PALI_1',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(210,179,96,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Talang Akar':
+                    return {
+                pane: 'pane_DESA_PALI_1',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(43,85,222,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Talang Bulang':
+                    return {
+                pane: 'pane_DESA_PALI_1',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(21,107,188,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Talang Ubi Barat':
+                    return {
+                pane: 'pane_DESA_PALI_1',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(139,104,8,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Talang Ubi Selatan':
+                    return {
+                pane: 'pane_DESA_PALI_1',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(95,190,173,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Talang Ubi Timur':
+                    return {
+                pane: 'pane_DESA_PALI_1',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(164,122,208,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Talang Ubi Utara':
+                    return {
+                pane: 'pane_DESA_PALI_1',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(198,77,137,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Tambak':
+                    return {
+                pane: 'pane_DESA_PALI_1',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(37,213,28,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Tanah Abang Jaya':
+                    return {
+                pane: 'pane_DESA_PALI_1',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(230,179,68,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Tanah Abang Selatan':
+                    return {
+                pane: 'pane_DESA_PALI_1',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(89,150,215,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Tanah Abang Utara':
+                    return {
+                pane: 'pane_DESA_PALI_1',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(80,204,30,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Tanding Marga':
+                    return {
+                pane: 'pane_DESA_PALI_1',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(153,252,191,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Tanjung Baru':
+                    return {
+                pane: 'pane_DESA_PALI_1',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(21,130,189,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Tanjung Dalam':
+                    return {
+                pane: 'pane_DESA_PALI_1',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(194,120,68,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Tanjung Kurung':
+                    return {
+                pane: 'pane_DESA_PALI_1',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(136,89,166,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Tempirai':
+                    return {
+                pane: 'pane_DESA_PALI_1',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(84,157,66,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Tempirai Selatan':
+                    return {
+                pane: 'pane_DESA_PALI_1',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(157,99,60,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Tempirai Timur':
+                    return {
+                pane: 'pane_DESA_PALI_1',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(88,187,198,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Tempirai Utara':
+                    return {
+                pane: 'pane_DESA_PALI_1',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(213,166,38,1.0)',
+                interactive: true,
+            }
+                    break;
+            }
+        }
+        map.createPane('pane_DESA_PALI_1');
+        map.getPane('pane_DESA_PALI_1').style.zIndex = 401;
+        map.getPane('pane_DESA_PALI_1').style['mix-blend-mode'] = 'normal';
+        var layer_DESA_PALI_1 = new L.geoJson(json_DESA_PALI_1, {
+            attribution: '',
+            interactive: true,
+            dataVar: 'json_DESA_PALI_1',
+            layerName: 'layer_DESA_PALI_1',
+            pane: 'pane_DESA_PALI_1',
+            onEachFeature: pop_DESA_PALI_1,
+            style: style_DESA_PALI_1_0,
+        });
+        bounds_group.addLayer(layer_DESA_PALI_1);
+        map.addLayer(layer_DESA_PALI_1);
+        var overlaysTree = [
+            {label: 'DESA_PALI<br /><table><tr><td style="text-align: center;"><img src="legend/DESA_PALI_1_0.png" /></td><td></td></tr><tr><td style="text-align: center;"><img src="legend/DESA_PALI_1_AirItam1.png" /></td><td>Air Itam</td></tr><tr><td style="text-align: center;"><img src="legend/DESA_PALI_1_AirItamTimur2.png" /></td><td>Air Itam Timur</td></tr><tr><td style="text-align: center;"><img src="legend/DESA_PALI_1_Babat3.png" /></td><td>Babat</td></tr><tr><td style="text-align: center;"><img src="legend/DESA_PALI_1_BenakatMinyak4.png" /></td><td>Benakat Minyak</td></tr><tr><td style="text-align: center;"><img src="legend/DESA_PALI_1_Benuang5.png" /></td><td>Benuang</td></tr><tr><td style="text-align: center;"><img src="legend/DESA_PALI_1_BerugeDarat6.png" /></td><td>Beruge Darat</td></tr><tr><td style="text-align: center;"><img src="legend/DESA_PALI_1_Betung7.png" /></td><td>Betung</td></tr><tr><td style="text-align: center;"><img src="legend/DESA_PALI_1_BetungBarat8.png" /></td><td>Betung Barat</td></tr><tr><td style="text-align: center;"><img src="legend/DESA_PALI_1_BetungSelatan9.png" /></td><td>Betung Selatan</td></tr><tr><td style="text-align: center;"><img src="legend/DESA_PALI_1_BumiAyu10.png" /></td><td>Bumi Ayu</td></tr><tr><td style="text-align: center;"><img src="legend/DESA_PALI_1_Curup11.png" /></td><td>Curup</td></tr><tr><td style="text-align: center;"><img src="legend/DESA_PALI_1_GunungMenang12.png" /></td><td>Gunung Menang</td></tr><tr><td style="text-align: center;"><img src="legend/DESA_PALI_1_GunungRaja13.png" /></td><td>Gunung Raja</td></tr><tr><td style="text-align: center;"><img src="legend/DESA_PALI_1_HandayaniMulya14.png" /></td><td>Handayani Mulya</td></tr><tr><td style="text-align: center;"><img src="legend/DESA_PALI_1_HarapanJaya15.png" /></td><td>Harapan Jaya</td></tr><tr><td style="text-align: center;"><img src="legend/DESA_PALI_1_KarangAgung16.png" /></td><td>Karang Agung</td></tr><tr><td style="text-align: center;"><img src="legend/DESA_PALI_1_KarangTanding17.png" /></td><td>Karang Tanding</td></tr><tr><td style="text-align: center;"><img src="legend/DESA_PALI_1_KartaDewa18.png" /></td><td>Karta Dewa</td></tr><tr><td style="text-align: center;"><img src="legend/DESA_PALI_1_KotaBaru19.png" /></td><td>Kota Baru</td></tr><tr><td style="text-align: center;"><img src="legend/DESA_PALI_1_LubukTampui20.png" /></td><td>Lubuk Tampui</td></tr><tr><td style="text-align: center;"><img src="legend/DESA_PALI_1_LunasJaya21.png" /></td><td>Lunas Jaya</td></tr><tr><td style="text-align: center;"><img src="legend/DESA_PALI_1_Mangkunegara22.png" /></td><td>Mangkunegara</td></tr><tr><td style="text-align: center;"><img src="legend/DESA_PALI_1_MangkunegaraTimur23.png" /></td><td>Mangkunegara Timur</td></tr><tr><td style="text-align: center;"><img src="legend/DESA_PALI_1_Modong24.png" /></td><td>Modong</td></tr><tr><td style="text-align: center;"><img src="legend/DESA_PALI_1_MuaraDua25.png" /></td><td>Muara Dua</td></tr><tr><td style="text-align: center;"><img src="legend/DESA_PALI_1_MuaraIkan26.png" /></td><td>Muara Ikan</td></tr><tr><td style="text-align: center;"><img src="legend/DESA_PALI_1_MuaraSungai27.png" /></td><td>Muara Sungai</td></tr><tr><td style="text-align: center;"><img src="legend/DESA_PALI_1_Pandan28.png" /></td><td>Pandan</td></tr><tr><td style="text-align: center;"><img src="legend/DESA_PALI_1_PantaDewa29.png" /></td><td>Panta Dewa</td></tr><tr><td style="text-align: center;"><img src="legend/DESA_PALI_1_PasarBhayangkara30.png" /></td><td>Pasar Bhayangkara</td></tr><tr><td style="text-align: center;"><img src="legend/DESA_PALI_1_Pengabuan31.png" /></td><td>Pengabuan</td></tr><tr><td style="text-align: center;"><img src="legend/DESA_PALI_1_PengabuanTimur32.png" /></td><td>Pengabuan Timur</td></tr><tr><td style="text-align: center;"><img src="legend/DESA_PALI_1_PrabuMenang33.png" /></td><td>Prabu Menang</td></tr><tr><td style="text-align: center;"><img src="legend/DESA_PALI_1_Prambatan34.png" /></td><td>Prambatan</td></tr><tr><td style="text-align: center;"><img src="legend/DESA_PALI_1_Purun35.png" /></td><td>Purun</td></tr><tr><td style="text-align: center;"><img src="legend/DESA_PALI_1_PurunTimur36.png" /></td><td>Purun Timur</td></tr><tr><td style="text-align: center;"><img src="legend/DESA_PALI_1_Raja37.png" /></td><td>Raja</td></tr><tr><td style="text-align: center;"><img src="legend/DESA_PALI_1_RajaBarat38.png" /></td><td>Raja Barat</td></tr><tr><td style="text-align: center;"><img src="legend/DESA_PALI_1_RajaJaya39.png" /></td><td>Raja Jaya</td></tr><tr><td style="text-align: center;"><img src="legend/DESA_PALI_1_Sedupi40.png" /></td><td>Sedupi</td></tr><tr><td style="text-align: center;"><img src="legend/DESA_PALI_1_Semangus41.png" /></td><td>Semangus</td></tr><tr><td style="text-align: center;"><img src="legend/DESA_PALI_1_SimpangTais42.png" /></td><td>Simpang Tais</td></tr><tr><td style="text-align: center;"><img src="legend/DESA_PALI_1_SinarDewa43.png" /></td><td>Sinar Dewa</td></tr><tr><td style="text-align: center;"><img src="legend/DESA_PALI_1_SpantanJaya44.png" /></td><td>Spantan Jaya</td></tr><tr><td style="text-align: center;"><img src="legend/DESA_PALI_1_SukaDamai45.png" /></td><td>Suka Damai</td></tr><tr><td style="text-align: center;"><img src="legend/DESA_PALI_1_SukaMaju46.png" /></td><td>Suka Maju</td></tr><tr><td style="text-align: center;"><img src="legend/DESA_PALI_1_SukaRaja47.png" /></td><td>Suka Raja</td></tr><tr><td style="text-align: center;"><img src="legend/DESA_PALI_1_Sukamanis48.png" /></td><td>Sukamanis</td></tr><tr><td style="text-align: center;"><img src="legend/DESA_PALI_1_Sukaraja49.png" /></td><td>Sukaraja</td></tr><tr><td style="text-align: center;"><img src="legend/DESA_PALI_1_Sukarami50.png" /></td><td>Sukarami</td></tr><tr><td style="text-align: center;"><img src="legend/DESA_PALI_1_SungaiBaung51.png" /></td><td>Sungai Baung</td></tr><tr><td style="text-align: center;"><img src="legend/DESA_PALI_1_SungaiIbul52.png" /></td><td>Sungai Ibul</td></tr><tr><td style="text-align: center;"><img src="legend/DESA_PALI_1_SungaiLangan53.png" /></td><td>Sungai Langan</td></tr><tr><td style="text-align: center;"><img src="legend/DESA_PALI_1_TalangAkar54.png" /></td><td>Talang Akar</td></tr><tr><td style="text-align: center;"><img src="legend/DESA_PALI_1_TalangBulang55.png" /></td><td>Talang Bulang</td></tr><tr><td style="text-align: center;"><img src="legend/DESA_PALI_1_TalangUbiBarat56.png" /></td><td>Talang Ubi Barat</td></tr><tr><td style="text-align: center;"><img src="legend/DESA_PALI_1_TalangUbiSelatan57.png" /></td><td>Talang Ubi Selatan</td></tr><tr><td style="text-align: center;"><img src="legend/DESA_PALI_1_TalangUbiTimur58.png" /></td><td>Talang Ubi Timur</td></tr><tr><td style="text-align: center;"><img src="legend/DESA_PALI_1_TalangUbiUtara59.png" /></td><td>Talang Ubi Utara</td></tr><tr><td style="text-align: center;"><img src="legend/DESA_PALI_1_Tambak60.png" /></td><td>Tambak</td></tr><tr><td style="text-align: center;"><img src="legend/DESA_PALI_1_TanahAbangJaya61.png" /></td><td>Tanah Abang Jaya</td></tr><tr><td style="text-align: center;"><img src="legend/DESA_PALI_1_TanahAbangSelatan62.png" /></td><td>Tanah Abang Selatan</td></tr><tr><td style="text-align: center;"><img src="legend/DESA_PALI_1_TanahAbangUtara63.png" /></td><td>Tanah Abang Utara</td></tr><tr><td style="text-align: center;"><img src="legend/DESA_PALI_1_TandingMarga64.png" /></td><td>Tanding Marga</td></tr><tr><td style="text-align: center;"><img src="legend/DESA_PALI_1_TanjungBaru65.png" /></td><td>Tanjung Baru</td></tr><tr><td style="text-align: center;"><img src="legend/DESA_PALI_1_TanjungDalam66.png" /></td><td>Tanjung Dalam</td></tr><tr><td style="text-align: center;"><img src="legend/DESA_PALI_1_TanjungKurung67.png" /></td><td>Tanjung Kurung</td></tr><tr><td style="text-align: center;"><img src="legend/DESA_PALI_1_Tempirai68.png" /></td><td>Tempirai</td></tr><tr><td style="text-align: center;"><img src="legend/DESA_PALI_1_TempiraiSelatan69.png" /></td><td>Tempirai Selatan</td></tr><tr><td style="text-align: center;"><img src="legend/DESA_PALI_1_TempiraiTimur70.png" /></td><td>Tempirai Timur</td></tr><tr><td style="text-align: center;"><img src="legend/DESA_PALI_1_TempiraiUtara71.png" /></td><td>Tempirai Utara</td></tr></table>', layer: layer_DESA_PALI_1},
+            {label: "OSM Standard", layer: layer_OSMStandard_0, radioGroup: 'bm' },]
+        var lay = L.control.layers.tree(null, overlaysTree,{
+            //namedToggle: true,
+            //selectorBack: false,
+            //closedSymbol: '&#8862; &#x1f5c0;',
+            //openedSymbol: '&#8863; &#x1f5c1;',
+            //collapseAll: 'Collapse all',
+            //expandAll: 'Expand all',
+            collapsed: false, 
+        });
+        lay.addTo(map);
+		document.addEventListener("DOMContentLoaded", function() {
+            // set new Layers List height which considers toggle icon
+            function newLayersListHeight() {
+                var layerScrollbarElement = document.querySelector('.leaflet-control-layers-scrollbar');
+                if (layerScrollbarElement) {
+                    var layersListElement = document.querySelector('.leaflet-control-layers-list');
+                    var originalHeight = layersListElement.style.height 
+                        || window.getComputedStyle(layersListElement).height;
+                    var newHeight = parseFloat(originalHeight) - 50;
+                    layersListElement.style.height = newHeight + 'px';
+                }
+            }
+            var isLayersListExpanded = true;
+            var controlLayersElement = document.querySelector('.leaflet-control-layers');
+            var toggleLayerControl = document.querySelector('.leaflet-control-layers-toggle');
+            // toggle Collapsed/Expanded and apply new Layers List height
+            toggleLayerControl.addEventListener('click', function() {
+                if (isLayersListExpanded) {
+                    controlLayersElement.classList.remove('leaflet-control-layers-expanded');
+                } else {
+                    controlLayersElement.classList.add('leaflet-control-layers-expanded');
+                }
+                isLayersListExpanded = !isLayersListExpanded;
+                newLayersListHeight()
+            });	
+			// apply new Layers List height if toggle layerstree
+			if (controlLayersElement) {
+				controlLayersElement.addEventListener('click', function(event) {
+					var toggleLayerHeaderPointer = event.target.closest('.leaflet-layerstree-header-pointer span');
+					if (toggleLayerHeaderPointer) {
+						newLayersListHeight();
+					}
+				});
+			}
+            // Collapsed/Expanded at Start to apply new height
+            setTimeout(function() {
+                toggleLayerControl.click();
+            }, 10);
+            setTimeout(function() {
+                toggleLayerControl.click();
+            }, 10);
+            // Collapsed touch/small screen
+            var isSmallScreen = window.innerWidth < 650;
+            if (isSmallScreen) {
+                setTimeout(function() {
+                    controlLayersElement.classList.remove('leaflet-control-layers-expanded');
+                    isLayersListExpanded = !isLayersListExpanded;
+                }, 500);
+            }  
+        });       
+        setBounds();
+        var i = 0;
+        layer_DESA_PALI_1.eachLayer(function(layer) {
+            var context = {
+                feature: layer.feature,
+                variables: {}
+            };
+            layer.bindTooltip((layer.feature.properties['NAMOBJ'] !== null?String('<div style="color: #323232; font-size: 10pt; font-family: \'Open Sans\', sans-serif;">' + layer.feature.properties['NAMOBJ']) + '</div>':''), {permanent: true, offset: [-0, -16], className: 'css_DESA_PALI_1'});
+            labels.push(layer);
+            totalMarkers += 1;
+              layer.added = true;
+              addLabel(layer, i);
+              i++;
+        });
+        resetLabels([layer_DESA_PALI_1]);
+        map.on("zoomend", function(){
+            resetLabels([layer_DESA_PALI_1]);
+        });
+        map.on("layeradd", function(){
+            resetLabels([layer_DESA_PALI_1]);
+        });
+        map.on("layerremove", function(){
+            resetLabels([layer_DESA_PALI_1]);
+        });
+        </script>
+    </body>
+</html>
